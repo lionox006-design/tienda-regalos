@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-primary" href="{{ url_for('clientes.nuevo') }}">+ Nuevo cliente</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form class="table-search" method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nombre o teléfono...">
+    <button class="btn btn-secondary" type="submit">Buscar</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if clientes %}
+    <table>
+      <thead>
+        <tr><th>Nombre</th><th>Teléfono</th><th>Email</th><th>Registrado</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for c in clientes %}
+        <tr>
+          <td><a href="{{ url_for('clientes.detalle', cliente_id=c.id) }}">{{ c.nombre }}</a></td>
+          <td>{{ c.telefono }}</td>
+          <td>{{ c.email or "—" }}</td>
+          <td>{{ c.fecha_registro.strftime("%d/%m/%Y") }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('clientes.detalle', cliente_id=c.id) }}">Ver</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">Aún no hay clientes registrados.</p>
+  {% endif %}
+</div>
+{% endblock %}

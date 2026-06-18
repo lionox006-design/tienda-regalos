@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Apartado #{{ apartado.id }}{% endblock %}
+{% block page_title %}Apartado #{{ "%04d"|format(apartado.id) }}{% endblock %}
+
+{% block content %}
+<div class="ticket" style="margin-bottom:24px;">
+  <div class="ticket-main">
+    <div class="ticket-id">{{ apartado.fecha_apartado.strftime("%d/%m/%Y %H:%M") }} · Vendedor: {{ apartado.vendedor.nombre }}</div>
+    <div class="ticket-cliente">
+      <a href="{{ url_for('clientes.detalle', cliente_id=apartado.cliente.id) }}">{{ apartado.cliente.nombre }}</a>
+      <span class="badge badge-{{ apartado.estado }}">{{ apartado.estado }}</span>
+    </div>
+    <div class="ticket-meta">
+      <span>{{ apartado.cliente.telefono }}</span>
+      {% if apartado.fecha_limite %}
+        <span>Límite: <strong>{{ apartado.fecha_limite.strftime("%d/%m/%Y") }}</strong>
+          {% if apartado.estado == "activo" and apartado.fecha_limite < today %}<span class="badge badge-cancelado">vencido</span>{% endif %}
+        </span>
+      {% endif %}
+    </div>
+    {% if apartado.notas %}<p style="margin-top:10px;">{{ apartado.notas }}</p>{% endif %}
+  </div>
+  <div class="ticket-divider"></div>
+  <div class="ticket-stub">
+    <div class="label">Saldo pendiente</div>
+    <div class="amount">${{ "%.2f"|format(apartado.saldo) }}</div>
+    <div class="help-text">de ${{ "%.2f"|format(apartado.total) }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Productos apartados</h2>
+  <table>
+    <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+    <tbody>
+      {% for d in apartado.detalles %}
+      <tr>
+        <td>{{ d.producto.nombre if d.producto else "(producto eliminado)" }}</td>
+        <td>{{ d.cantidad }}</td>
+        <td>${{ "%.2f"|format(d.precio_unitario) }}</td>
+        <td>${{ "%.2f"|format(d.subtotal) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h2>Pagos</h2>
+  <table>
+    <thead><tr><th>Fecha</th><th>Concepto</th><th>Método</th><th>Monto</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>{{ apartado.fecha_apartado.strftime("%d/%m/%Y") }}</td>
+        <td>Anticipo inicial</td>
+        <td>—</td>
+        <td>${{ "%.2f"|format(apartado.anticipo) }}</td>
+      </tr>
+      {% for p in apartado.pagos %}
+      <tr>
+        <td>{{ p.fecha.strftime("%d/%m/%Y") }}</td>
+        <td>Abono {{ p.notas and ('· ' + p.notas) or '' }}</td>
+        <td>{{ p.metodo_pago }}</td>
+        <td>${{ "%.2f"|format(p.monto) }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  {% if apartado.estado == "activo" %}
+  <h3 style="margin-top:20px;">Registrar abono</h3>
+  <form method="POST" action="{{ url_for('apartados.agregar_pago', apartado_id=apartado.id) }}">
+    <div class="form-grid">
+      <div class="field">
+        <label for="monto">Monto *</label>
+        <input type="number" id="monto" name="monto" step="0.01" min="0.01" max="{{ apartado.saldo }}" required>
+      </div>
+      <div class="field">
+        <label for="metodo_pago">Método de pago</label>
+        <select id="metodo_pago" name="metodo_pago">
+          <option value="efectivo">Efectivo</option>
+          <option value="tarjeta">Tarjeta</option>
+          <option value="transferencia">Transferencia</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="notas">Notas</label>
+        <input type="text" id="notas" name="notas">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-primary">Registrar abono</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if apartado.estado == "activo" %}
+<form method="POST" action="{{ url_for('apartados.cancelar', apartado_id=apartado.id) }}"
+      onsubmit="return confirm('¿Cancelar este apartado? El stock reservado se restituirá al catálogo.');">
+  <button type="submit" class="btn btn-danger">Cancelar apartado</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar producto" if producto else "Nuevo producto" }}{% endblock %}
+{% block page_title %}{{ "Editar producto" if producto else "Nuevo producto" }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:640px;">
+  <form method="POST" enctype="multipart/form-data">
+    <div class="form-grid">
+      <div class="field">
+        <label for="nombre">Nombre *</label>
+        <input type="text" id="nombre" name="nombre" required
+               value="{{ form.nombre if form else (producto.nombre if producto else '') }}">
+      </div>
+      <div class="field">
+        <label for="categoria">Categoría</label>
+        <input type="text" id="categoria" name="categoria" placeholder="Ej. velas, joyería, decoración"
+               value="{{ form.categoria if form else (producto.categoria if producto else '') }}">
+      </div>
+      <div class="field">
+        <label for="precio">Precio *</label>
+        <input type="number" id="precio" name="precio" step="0.01" min="0" required
+               value="{{ form.precio if form else (producto.precio if producto else '') }}">
+      </div>
+      <div class="field">
+        <label for="stock">Stock *</label>
+        <input type="number" id="stock" name="stock" min="0" required
+               value="{{ form.stock if form else (producto.stock if producto else 0) }}">
+      </div>
+    </div>
+
+    <div class="field full">
+      <label for="descripcion">Descripción</label>
+      <textarea id="descripcion" name="descripcion">{{ form.descripcion if form else (producto.descripcion if producto else '') }}</textarea>
+    </div>
+
+    <div class="field">
+      <label for="imagen">Imagen del producto</label>
+      {% if producto and producto.imagen %}
+        <img class="preview-grande" src="{{ url_for('static', filename='uploads/productos/' + producto.imagen) }}" alt="{{ producto.nombre }}">
+      {% endif %}
+      <input type="file" id="imagen" name="imagen" accept=".png,.jpg,.jpeg,.webp,.gif">
+      <span class="help-text">Formatos permitidos: png, jpg, jpeg, webp, gif. Máximo 5 MB.</span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">{{ "Guardar cambios" if producto else "Agregar al catálogo" }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('productos.listar') }}">Cancelar</a>
+  </form>
+
+  {% if producto %}
+  <form id="form-eliminar-producto" method="POST" action="{{ url_for('productos.eliminar', producto_id=producto.id) }}"
+        onsubmit="return confirm('¿Retirar este producto del catálogo?');" style="margin-top:10px;">
+    <button type="submit" class="btn btn-danger btn-sm">Retirar del catálogo</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

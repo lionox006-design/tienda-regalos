@@ -1,0 +1,23 @@
+__pycache__/
+*.pyc
+venv/
+.venv/
+env/
+*.egg-info/
+
+# Variables de entorno y secretos
+.env
+.flaskenv
+
+# Base de datos local SQLite
+instance/
+*.db
+
+# Imágenes subidas por usuarios (no deben versionarse)
+static/uploads/productos/*
+!static/uploads/productos/.gitkeep
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store

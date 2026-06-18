@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <div class="label">Clientes registrados</div>
+    <div class="value">{{ total_clientes }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Productos en catálogo</div>
+    <div class="value">{{ total_productos }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Apartados activos</div>
+    <div class="value">{{ total_apartados_activos }}</div>
+  </div>
+  <div class="stat-card alert">
+    <div class="label">Saldo pendiente total</div>
+    <div class="value">${{ "%.2f"|format(saldo_pendiente_total) }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Apartados próximos a vencer</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('apartados.listar') }}">Ver todos los apartados</a>
+  </div>
+  {% if apartados_por_vencer %}
+    <table>
+      <thead><tr><th>#</th><th>Cliente</th><th>Fecha límite</th><th>Saldo</th><th></th></tr></thead>
+      <tbody>
+        {% for a in apartados_por_vencer %}
+        <tr>
+          <td>#{{ a.id }}</td>
+          <td>{{ a.cliente.nombre }}</td>
+          <td>{{ a.fecha_limite.strftime("%d/%m/%Y") if a.fecha_limite else "—" }}</td>
+          <td>${{ "%.2f"|format(a.saldo) }}</td>
+          <td><a class="btn btn-ghost btn-sm" href="{{ url_for('apartados.detalle', apartado_id=a.id) }}">Ver</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">No hay apartados por vencer en los próximos días. 🎉</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Productos con poco stock</h2>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('productos.listar') }}">Ver catálogo</a>
+  </div>
+  {% if productos_bajo_stock %}
+    <table>
+      <thead><tr><th>Producto</th><th>Stock</th></tr></thead>
+      <tbody>
+        {% for p in productos_bajo_stock %}
+        <tr>
+          <td>{{ p.nombre }}</td>
+          <td>{{ p.stock }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">Todo el catálogo tiene buen stock.</p>
+  {% endif %}
+</div>
+{% endblock %}

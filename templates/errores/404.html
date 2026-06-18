@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>No encontrado</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-screen">
+  <div class="login-card">
+    <span class="tag-icon">🎀</span>
+    <h1>Página no encontrada</h1>
+    <p class="subtitle">Lo que buscas no existe o fue movido.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Volver al dashboard</a>
+  </div>
+</body>
+</html>

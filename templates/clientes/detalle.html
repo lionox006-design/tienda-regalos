@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ cliente.nombre }}{% endblock %}
+{% block page_title %}{{ cliente.nombre }}{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-secondary" href="{{ url_for('clientes.editar', cliente_id=cliente.id) }}">Editar</a>
+  <a class="btn btn-primary" href="{{ url_for('apartados.nuevo', cliente_id=cliente.id) }}">+ Nuevo apartado</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="form-grid">
+    <div><span class="help-text">Teléfono</span><br>{{ cliente.telefono }}</div>
+    <div><span class="help-text">Email</span><br>{{ cliente.email or "—" }}</div>
+    <div><span class="help-text">Dirección</span><br>{{ cliente.direccion or "—" }}</div>
+    <div><span class="help-text">Cliente desde</span><br>{{ cliente.fecha_registro.strftime("%d/%m/%Y") }}</div>
+  </div>
+  {% if cliente.notas %}
+    <p style="margin-top:14px;"><span class="help-text">Notas</span><br>{{ cliente.notas }}</p>
+  {% endif %}
+
+  <form method="POST" action="{{ url_for('clientes.eliminar', cliente_id=cliente.id) }}" style="margin-top:16px;"
+        onsubmit="return confirm('¿Eliminar este cliente? Esta acción no se puede deshacer.');">
+    <button type="submit" class="btn btn-danger btn-sm">Eliminar cliente</button>
+  </form>
+</div>
+
+<h2 style="margin-top:28px;">Historial de apartados</h2>
+
+{% if apartados %}
+  {% for a in apartados %}
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-id">APARTADO #{{ "%04d"|format(a.id) }}</div>
+      <div class="ticket-cliente">{{ a.fecha_apartado.strftime("%d/%m/%Y") }}
+        <span class="badge badge-{{ a.estado }}">{{ a.estado }}</span>
+      </div>
+      <div class="ticket-meta">
+        <span><strong>{{ a.detalles|length }}</strong> producto(s)</span>
+        {% if a.fecha_limite %}<span>Límite: <strong>{{ a.fecha_limite.strftime("%d/%m/%Y") }}</strong></span>{% endif %}
+      </div>
+    </div>
+    <div class="ticket-divider"></div>
+    <div class="ticket-stub">
+      <div class="label">Saldo</div>
+      <div class="amount">${{ "%.2f"|format(a.saldo) }}</div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('apartados.detalle', apartado_id=a.id) }}">Ver ticket</a>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty-state">Este cliente aún no tiene apartados.</p>
+{% endif %}
+{% endblock %}

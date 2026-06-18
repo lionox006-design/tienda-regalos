@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ "Editar usuario" if usuario else "Nuevo usuario" }}{% endblock %}
+{% block page_title %}{{ "Editar usuario" if usuario else "Nuevo usuario" }}{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px;">
+  <form method="POST">
+    <div class="form-grid">
+      <div class="field">
+        <label for="nombre">Nombre completo *</label>
+        <input type="text" id="nombre" name="nombre" required
+               value="{{ form.nombre if form else (usuario.nombre if usuario else '') }}">
+      </div>
+      <div class="field">
+        <label for="username">Usuario (para iniciar sesión) *</label>
+        <input type="text" id="username" name="username" required {% if usuario %}readonly{% endif %}
+               value="{{ form.username if form else (usuario.username if usuario else '') }}">
+      </div>
+      <div class="field">
+        <label for="rol">Rol *</label>
+        <select id="rol" name="rol">
+          <option value="vendedor" {% if (form and form.rol == 'vendedor') or (usuario and usuario.rol == 'vendedor') %}selected{% endif %}>Vendedor</option>
+          <option value="admin" {% if (form and form.rol == 'admin') or (usuario and usuario.rol == 'admin') %}selected{% endif %}>Administrador</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="password">{{ "Nueva contraseña (déjalo en blanco para no cambiarla)" if usuario else "Contraseña *" }}</label>
+        <input type="password" id="password" name="password" {% if not usuario %}required{% endif %}>
+      </div>
+    </div>
+
+    {% if usuario %}
+    <div class="checkbox-row" style="margin-bottom:16px;">
+      <input type="checkbox" id="activo" name="activo" {% if usuario.activo %}checked{% endif %}>
+      <label for="activo" style="margin:0;">Cuenta activa</label>
+    </div>
+    {% endif %}
+
+    <button type="submit" class="btn btn-primary">{{ "Guardar cambios" if usuario else "Crear usuario" }}</button>
+    <a class="btn btn-ghost" href="{{ url_for('usuarios.listar') }}">Cancelar</a>
+  </form>
+
+  {% if usuario and usuario.id != current_user.id %}
+  <form method="POST" action="{{ url_for('usuarios.eliminar', usuario_id=usuario.id) }}" style="margin-top:10px;"
+        onsubmit="return confirm('¿Eliminar esta cuenta de usuario?');">
+    <button type="submit" class="btn btn-danger btn-sm">Eliminar usuario</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sin permiso</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-screen">
+  <div class="login-card">
+    <span class="tag-icon">🔒</span>
+    <h1>No tienes permiso</h1>
+    <p class="subtitle">Tu rol actual no puede acceder a esta sección. Pide a un administrador que te dé acceso si lo necesitas.</p>
+    <a class="btn btn-primary" href="{{ url_for('dashboard.index') }}">Volver al dashboard</a>
+  </div>
+</body>
+</html>

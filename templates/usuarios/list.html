@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Usuarios{% endblock %}
+{% block page_title %}Usuarios del panel{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-primary" href="{{ url_for('usuarios.nuevo') }}">+ Nuevo usuario</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <table>
+    <thead><tr><th>Nombre</th><th>Usuario</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for u in usuarios %}
+      <tr>
+        <td>{{ u.nombre }}</td>
+        <td>{{ u.username }}</td>
+        <td><span class="badge badge-{{ u.rol }}">{{ u.rol }}</span></td>
+        <td>{% if u.activo %}<span class="badge badge-activo">activo</span>{% else %}<span class="badge badge-cancelado">inactivo</span>{% endif %}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('usuarios.editar', usuario_id=u.id) }}">Editar</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

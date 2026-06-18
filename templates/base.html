@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}{{ nombre_negocio }}{% endblock %} · Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="tag-icon">🎁</span> {{ nombre_negocio }}</div>
+
+      <nav class="nav-group">
+        <a class="nav-link {% if request.blueprint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard.index') }}">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <a class="nav-link {% if request.blueprint == 'clientes' %}active{% endif %}" href="{{ url_for('clientes.listar') }}">
+          <span class="icon">👤</span> Clientes
+        </a>
+        <a class="nav-link {% if request.blueprint == 'productos' %}active{% endif %}" href="{{ url_for('productos.listar') }}">
+          <span class="icon">🏷️</span> Catálogo
+        </a>
+        <a class="nav-link {% if request.blueprint == 'apartados' %}active{% endif %}" href="{{ url_for('apartados.listar') }}">
+          <span class="icon">🎫</span> Apartados
+        </a>
+        {% if current_user.is_authenticated and current_user.es_admin %}
+        <a class="nav-link {% if request.blueprint == 'usuarios' %}active{% endif %}" href="{{ url_for('usuarios.listar') }}">
+          <span class="icon">🔑</span> Usuarios
+        </a>
+        {% endif %}
+      </nav>
+
+      <div class="sidebar-footer">
+        {% if current_user.is_authenticated %}
+          <div>{{ current_user.nombre }}</div>
+          <span class="role-pill">{{ current_user.rol }}</span>
+          <div style="margin-top:10px;"><a href="{{ url_for('auth.logout') }}">Cerrar sesión</a></div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <h1>{% block page_title %}{% endblock %}</h1>
+        {% block topbar_actions %}{% endblock %}
+      </header>
+
+      <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Apartados{% endblock %}
+{% block page_title %}Apartados{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-primary" href="{{ url_for('apartados.nuevo') }}">+ Nuevo apartado</a>
+{% endblock %}
+
+{% block content %}
+<div class="card" style="padding:14px 18px;">
+  <div class="table-search" style="margin:0;">
+    {% for valor, etiqueta in [("activo","Activos"), ("completado","Completados"), ("cancelado","Cancelados"), ("todos","Todos")] %}
+      <a class="btn btn-sm {{ 'btn-primary' if estado == valor else 'btn-secondary' }}"
+         href="{{ url_for('apartados.listar', estado=valor) }}">{{ etiqueta }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+{% if apartados %}
+  {% for a in apartados %}
+  <div class="ticket">
+    <div class="ticket-main">
+      <div class="ticket-id">APARTADO #{{ "%04d"|format(a.id) }} · {{ a.fecha_apartado.strftime("%d/%m/%Y") }}</div>
+      <div class="ticket-cliente">
+        {{ a.cliente.nombre }}
+        <span class="badge badge-{{ a.estado }}">{{ a.estado }}</span>
+      </div>
+      <div class="ticket-meta">
+        <span>{{ a.cliente.telefono }}</span>
+        <span><strong>{{ a.detalles|length }}</strong> producto(s)</span>
+        {% if a.fecha_limite %}<span>Límite: <strong>{{ a.fecha_limite.strftime("%d/%m/%Y") }}</strong></span>{% endif %}
+        <span>Vendedor: {{ a.vendedor.nombre }}</span>
+      </div>
+    </div>
+    <div class="ticket-divider"></div>
+    <div class="ticket-stub">
+      <div class="label">Saldo</div>
+      <div class="amount">${{ "%.2f"|format(a.saldo) }}</div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('apartados.detalle', apartado_id=a.id) }}">Ver ticket</a>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <p class="empty-state">No hay apartados en esta categoría.</p>
+{% endif %}
+{% endblock %}

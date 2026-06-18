@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Catálogo{% endblock %}
+{% block page_title %}Catálogo de productos{% endblock %}
+{% block topbar_actions %}
+  {% if current_user.es_admin %}
+    <a class="btn btn-primary" href="{{ url_for('productos.nuevo') }}">+ Nuevo producto</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <form class="table-search" method="GET">
+    <input type="text" name="q" value="{{ q }}" placeholder="Buscar producto...">
+    <button class="btn btn-secondary" type="submit">Buscar</button>
+  </form>
+</div>
+
+<div class="card">
+  {% if productos %}
+    <table>
+      <thead>
+        <tr><th></th><th>Producto</th><th>Categoría</th><th>Precio</th><th>Stock</th>{% if current_user.es_admin %}<th></th>{% endif %}</tr>
+      </thead>
+      <tbody>
+        {% for p in productos %}
+        <tr>
+          <td>
+            {% if p.imagen %}
+              <img class="producto-thumb" src="{{ url_for('static', filename='uploads/productos/' + p.imagen) }}" alt="{{ p.nombre }}">
+            {% else %}
+              <div class="producto-thumb-placeholder">🎁</div>
+            {% endif %}
+          </td>
+          <td>{{ p.nombre }}</td>
+          <td>{{ p.categoria or "—" }}</td>
+          <td>${{ "%.2f"|format(p.precio) }}</td>
+          <td>{{ p.stock }}</td>
+          {% if current_user.es_admin %}
+          <td>
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('productos.editar', producto_id=p.id) }}">Editar</a>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty-state">No hay productos en el catálogo todavía.</p>
+  {% endif %}
+</div>
+{% endblock %}
